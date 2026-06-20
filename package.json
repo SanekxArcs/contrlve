@@ -1,0 +1,45 @@
+{
+  "name": "contrlve",
+  "displayName": "КОНТРЛВЕ",
+  "version": "1.0.0",
+  "description": "Командна гра слів для Google Meet",
+  "scripts": {
+    "dev": "plasmo dev",
+    "build": "plasmo build && mv build/chrome-mv3-prod build/contrlve",
+    "package": "plasmo package"
+  },
+  "dependencies": {
+    "glob-parent": "^6.0.2",
+    "plasmo": "0.89.2",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.0.268",
+    "@types/node": "20.11.5",
+    "@types/react": "18.2.48",
+    "@types/react-dom": "18.2.18",
+    "autoprefixer": "10.4.17",
+    "postcss": "8.4.33",
+    "tailwindcss": "3.4.1",
+    "typescript": "5.3.3"
+  },
+  "manifest": {
+    "host_permissions": [
+      "https://meet.google.com/*"
+    ],
+    "permissions": [
+      "storage"
+    ]
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "@swc/core",
+      "esbuild",
+      "lmdb",
+      "msgpackr-extract",
+      "sharp"
+    ]
+  }
+}

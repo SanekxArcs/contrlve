@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Scoped reset — prevents Meet's styles from bleeding into our panel */
+#contrlve-panel-root *,
+#contrlve-trigger * {
+  box-sizing: border-box;
+  font-family: "Google Sans", Roboto, Arial, sans-serif;
+}
+
+#contrlve-panel-root input {
+  outline: none;
+}
+
+#contrlve-panel-root button {
+  cursor: pointer;
+}
