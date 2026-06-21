@@ -25,10 +25,11 @@ export interface GameState {
   timerRunning: boolean
   currentTeamTurn: 1 | 2
   roundCount: number
+  timerDuration: number
 }
 
 export type GameAction =
-  | { type: "OPEN" }
+  | { type: "OPEN"; timerDuration?: number }
   | { type: "SAVE_TEAMS"; team1Name: string; team2Name: string; participants: Participant[] }
   | { type: "ASSIGN"; participantId: string; team: 1 | 2 }
   | { type: "SKIP_PERSON" }
@@ -53,13 +54,14 @@ export const initialState: GameState = {
   secondsLeft: 60,
   timerRunning: false,
   currentTeamTurn: 1,
-  roundCount: 0
+  roundCount: 0,
+  timerDuration: 60
 }
 
 function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case "OPEN":
-      return { ...initialState, phase: "setup" }
+      return { ...initialState, phase: "setup", timerDuration: action.timerDuration ?? initialState.timerDuration }
 
     case "SAVE_TEAMS":
       return {
@@ -111,7 +113,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         phase: "playing",
         currentWords: action.words,
-        secondsLeft: 60,
+        secondsLeft: state.timerDuration,
         timerRunning: false
       }
 
@@ -133,7 +135,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         phase: "playing",
         currentWords: action.words,
-        secondsLeft: 60,
+        secondsLeft: state.timerDuration,
         timerRunning: false,
         currentTeamTurn: state.currentTeamTurn === 1 ? 2 : 1,
         roundCount: state.roundCount + 1

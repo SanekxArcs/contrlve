@@ -1,27 +1,34 @@
-import React, { useState } from "react"
+import { useState, useEffect } from "react"
 import "./style.css"
+import { loadSettings, saveSettings } from "~lib/settings"
 
-type Lang = "ua" | "en" | "ru"
-
-const MESSAGES: Record<Lang, { text: string; sub?: string; link?: { label: string; href: string } }> = {
-  ua: { text: "Молодець!" },
-  en: { text: "ні ні ні!", sub: "Тут тільки державною" },
-  ru: {
-    text: "Слава Україні!",
-    sub: "Задонать на збір 💙💛",
-    link: { label: "Задонать →", href: "https://savelife.in.ua/donate/" }
-  }
-}
-
-const LANG_BUTTONS: { id: Lang; label: string }[] = [
-  { id: "ua", label: "UA" },
-  { id: "en", label: "EN" },
-  { id: "ru", label: "RU" }
+const TIMER_OPTIONS = [
+  { value: 30, label: "30с" },
+  { value: 60, label: "60с" },
+  { value: 90, label: "90с" },
+  { value: 120, label: "2хв" }
 ]
 
 function IndexPopup() {
-  const [lang, setLang] = useState<Lang>("ua")
-  const msg = MESSAGES[lang]
+  const [enabled, setEnabled] = useState(true)
+  const [timerDuration, setTimerDuration] = useState(60)
+
+  useEffect(() => {
+    loadSettings().then((s) => {
+      setEnabled(s.enabled)
+      setTimerDuration(s.timerDuration)
+    })
+  }, [])
+
+  const updateEnabled = (val: boolean) => {
+    setEnabled(val)
+    saveSettings({ enabled: val, timerDuration })
+  }
+
+  const updateTimer = (val: number) => {
+    setTimerDuration(val)
+    saveSettings({ enabled, timerDuration: val })
+  }
 
   return (
     <div className="w-72 bg-meet-dark text-meet-text" style={{ fontFamily: "Google Sans, Roboto, Arial, sans-serif" }}>
@@ -31,40 +38,50 @@ function IndexPopup() {
         <p className="text-xs text-meet-muted mt-1">Командна гра слів для Google Meet</p>
       </div>
 
-      {/* Language switcher easter egg */}
-      <div className="px-5 py-4 border-b border-white/10">
-        <p className="text-xs text-meet-muted text-center mb-2.5">Мова інтерфейсу</p>
-        <div className="flex justify-center gap-1.5">
-          {LANG_BUTTONS.map(({ id, label }) => (
-            <button
-              key={id}
-              onClick={() => setLang(id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all active:scale-95 ${
-                lang === id
-                  ? "bg-meet-blue text-black"
-                  : "bg-meet-surface border border-white/10 text-meet-muted hover:text-meet-text"
+      {/* Settings */}
+      <div className="px-5 py-4 border-b border-white/10 space-y-4">
+        {/* Enable toggle */}
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-xs font-medium text-meet-text">Увімкнути гру в Meet</p>
+            <p className="text-[11px] text-meet-muted mt-0.5">Показувати кнопку у дзвінку</p>
+          </div>
+          <button
+            onClick={() => updateEnabled(!enabled)}
+            className={`relative w-10 h-6 rounded-full transition-all duration-200 ${
+              enabled ? "bg-meet-blue" : "bg-meet-surface border border-white/20"
+            }`}
+            aria-label={enabled ? "Вимкнути" : "Увімкнути"}
+          >
+            <span
+              className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-all duration-200 ${
+                enabled ? "left-5" : "left-1"
               }`}
-            >
-              {label}
-            </button>
-          ))}
+            />
+          </button>
         </div>
 
-        <div className="mt-3 min-h-[48px] flex flex-col items-center justify-center gap-1 text-center animate-fade-in" key={lang}>
-          <p className="text-sm font-semibold text-meet-text">{msg.text}</p>
-          {msg.sub && <p className="text-xs text-meet-muted leading-snug max-w-[200px]">{msg.sub}</p>}
-          {msg.link && (
-            <a
-              href={msg.link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-1 inline-block px-4 py-1.5 rounded-full bg-[#f5e642] text-black text-xs font-bold hover:brightness-110 transition-all"
-            >
-              {msg.link.label}
-            </a>
-          )}
+        {/* Timer duration */}
+        <div>
+          <p className="text-xs font-medium text-meet-text mb-2">Час на раунд</p>
+          <div className="flex gap-1.5">
+            {TIMER_OPTIONS.map(({ value, label }) => (
+              <button
+                key={value}
+                onClick={() => updateTimer(value)}
+                className={`flex-1 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95 ${
+                  timerDuration === value
+                    ? "bg-[#f5e642] text-black"
+                    : "bg-meet-surface border border-white/10 text-meet-muted hover:text-meet-text"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
+
 
       {/* How to use */}
       <div className="px-5 py-4 text-center">
